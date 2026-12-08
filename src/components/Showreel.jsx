@@ -1,292 +1,1204 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
 import { gsap, reduceMotion, useReveal } from '../hooks';
 import { PROJECTS } from '../data';
 import { Words } from './UI';
+
 import './Showreel.css';
 
-const projects = PROJECTS.filter((project) =>
-  ['01', '02', '03', '04', '05'].includes(project.num)
-);
+// ============================================================
+// CONFIGURATION
+// ============================================================
 
-const SCENES = [
-  {
-    title: 'ARJUN ADURKAR.',
-    subtitle: 'FRONTEND DEVELOPER',
-    label: 'PORTFOLIO / 2026',
-    color: '#ff5428',
-    duration: 4,
-  },
-  {
-    title: 'I BUILD EXPERIENCES.',
-    subtitle: 'DESIGN. DEVELOPMENT. INNOVATION.',
-    label: 'INTRODUCTION',
-    color: '#9255ff',
-    duration: 4,
-  },
-
-  ...projects.map((project, index) => ({
-    title: project.short,
-    subtitle: project.category,
-    label: `PROJECT / ${project.num}`,
-    image: project.image,
-    stack: project.stack,
-    color: ['#ff5428', '#9255ff', '#ff245d', '#568dff'][
-      index % 4
-    ],
-    duration: 8,
-  })),
-
-  {
-    title: 'CODE × CREATIVITY.',
-    subtitle: 'TURNING IDEAS INTO DIGITAL EXPERIENCES',
-    label: 'THE PROCESS',
-    color: '#9255ff',
-    duration: 5,
-  },
-  {
-    title: 'BEYOND THE CODE.',
-    subtitle: 'ARJUN ADURKAR — AVAILABLE FOR WORK',
-    label: 'END / 2026',
-    color: '#ff5428',
-    duration: 5,
-  },
+const THEMES = [
+  { color: '#ff451a', mode: 'ARCHITECTURE' },
+  { color: '#9255ff', mode: 'MONOLITH' },
+  { color: '#ff1744', mode: 'CINEMA' },
+  { color: '#68baff', mode: 'CHROME' },
+  { color: '#00ffb3', mode: 'ORBITAL' },
 ];
 
-const TOTAL_DURATION = SCENES.reduce(
-  (total, scene) => total + scene.duration,
-  0
-);
+const projects = PROJECTS.filter((p) =>
+  ['01', '02', '03', '04', '05'].includes(p.num)
+).map((project, index) => ({
+  ...project,
+  ...THEMES[index % THEMES.length],
+}));
+
+const DURATION = 2;
+const TOTAL = projects.length * DURATION;
+
+const TAU = Math.PI * 2;
+
+// ============================================================
+// CUSTOM HYPERSPACE SHADER
+// ============================================================
+
+const WarpShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    strength: { value: 0 },
+    time: { value: 0 },
+  },
+
+  vertexShader: `
+    varying vec2 vUv;
+
+    void main() {
+      vUv = uv;
+
+      gl_Position =
+        projectionMatrix *
+        modelViewMatrix *
+        vec4(position, 1.0);
+    }
+  `,
+
+  fragmentShader: `
+    uniform sampler2D tDiffuse;
+    uniform float strength;
+    uniform float time;
+
+    varying vec2 vUv;
+
+    void main() {
+
+      vec2 center = vUv - 0.5;
+
+      float dist = length(center);
+
+      vec2 uv =
+        vUv + center * strength * dist * 0.08;
+
+      vec2 shift =
+        center * strength * 0.025;
+
+      vec4 base = texture2D(tDiffuse, uv);
+
+      float r = texture2D(
+        tDiffuse, uv + shift
+      ).r;
+
+      float g = base.g;
+
+      float b = texture2D(
+        tDiffuse, uv - shift
+      ).b;
+
+      vec3 color = vec3(r, g, b);
+
+      vec3 blur = vec3(0.0);
+
+      for(int i = 0; i < 5; i++) {
+
+        float f = float(i) / 5.0;
+
+        blur += texture2D(
+          tDiffuse,
+          uv - center * f * strength * 0.06
+        ).rgb;
+      }
+
+      blur /= 5.0;
+
+      color = mix(
+        color,
+        blur,
+        strength * 0.35
+      );
+
+      float vignette =
+        1.0 - smoothstep(
+          0.3, 0.85, dist
+        ) * 0.5;
+
+      gl_FragColor = vec4(
+        color * vignette,
+        1.0
+      );
+    }
+  `,
+};
+
+// ============================================================
+// PROCEDURAL ENVIRONMENT
+// ============================================================
+
+function createEnvironment(renderer) {
+  const pmrem =
+    new THREE.PMREMGenerator(renderer);
+
+  const envScene = new THREE.Scene();
+
+  envScene.background =
+    new THREE.Color('#111111');
+
+  const panels = [
+    [0, 8, 0, '#ffffff'],
+    [-8, 0, 0, '#ff451a'],
+    [8, 0, 0, '#4477ff'],
+    [0, 0, -8, '#ffffff'],
+  ];
+
+  panels.forEach(([x, y, z, color]) => {
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8),
+
+      new THREE.MeshBasicMaterial({
+        color,
+        side: THREE.DoubleSide,
+      })
+    );
+
+    mesh.position.set(x, y, z);
+    mesh.lookAt(0, 0, 0);
+
+    envScene.add(mesh);
+  });
+
+  const target = pmrem.fromScene(
+    envScene,
+    0.04
+  );
+
+  envScene.traverse((obj) => {
+    obj.geometry?.dispose();
+    obj.material?.dispose();
+  });
+
+  pmrem.dispose();
+
+  return target;
+}
+
+// ============================================================
+// PROJECT-SPECIFIC CGI OBJECTS
+// ============================================================
+
+function createCGI(mode, color, mobile) {
+  const group = new THREE.Group();
+
+  const chrome = new THREE.MeshStandardMaterial({
+    color: '#b8c0cc',
+    metalness: 1,
+    roughness: 0.12,
+  });
+
+  const glass = new THREE.MeshPhysicalMaterial({
+    color,
+    metalness: 0.35,
+    roughness: 0.08,
+    transparent: true,
+    opacity: 0.35,
+    clearcoat: 1,
+    side: THREE.DoubleSide,
+  });
+
+  const neon = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(color)
+      .multiplyScalar(2),
+  });
+
+  // OFFMODE — ROTATING ARCHITECTURE
+
+  if (mode === 'ARCHITECTURE') {
+    for (let i = 0; i < 12; i++) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          1.2,
+          4 + Math.random() * 3,
+          1.2
+        ),
+
+        i % 2 === 0 ? glass : chrome
+      );
+
+      const angle = (i / 12) * TAU;
+
+      mesh.position.set(
+        Math.cos(angle) * 7,
+        Math.sin(angle) * 4,
+        -2 - Math.random() * 5
+      );
+
+      mesh.rotation.set(
+        angle,
+        angle * 0.5,
+        angle
+      );
+
+      group.add(mesh);
+    }
+  }
+
+  // BVR — METALLIC MONOLITHS
+
+  if (mode === 'MONOLITH') {
+    for (let i = 0; i < 10; i++) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          0.7,
+          10,
+          2
+        ),
+
+        i % 3 === 0 ? neon : chrome
+      );
+
+      mesh.position.set(
+        (i % 2 ? 1 : -1) *
+          (5 + i * 0.35),
+
+        0,
+
+        -i * 1.8
+      );
+
+      mesh.rotation.z =
+        i % 2 ? 0.25 : -0.25;
+
+      group.add(mesh);
+    }
+  }
+
+  // ROCKSTAR — CINEMATIC LASERS
+
+  if (mode === 'CINEMA') {
+    for (let i = 0; i < 18; i++) {
+      const beam = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          0.035,
+          0.035,
+          24
+        ),
+
+        neon
+      );
+
+      const angle = (i / 18) * TAU;
+
+      beam.position.set(
+        Math.cos(angle) * 7,
+        Math.sin(angle) * 5,
+        -8
+      );
+
+      beam.rotation.y =
+        Math.sin(angle) * 0.25;
+
+      beam.rotation.x =
+        Math.cos(angle) * 0.25;
+
+      group.add(beam);
+    }
+  }
+
+  // APPLE — LIQUID CHROME
+
+  if (mode === 'CHROME') {
+    for (let i = 0; i < 5; i++) {
+      const mesh = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(
+          1.4,
+          0.45,
+          mobile ? 48 : 100,
+          12,
+          2,
+          3
+        ),
+
+        chrome
+      );
+
+      const angle = (i / 5) * TAU;
+
+      mesh.position.set(
+        Math.cos(angle) * 7,
+        Math.sin(angle) * 4,
+        -3
+      );
+
+      mesh.rotation.set(
+        angle,
+        angle * 2,
+        0
+      );
+
+      group.add(mesh);
+    }
+  }
+
+  // SMART TRAVEL — HOLOGRAPHIC GLOBE
+
+  if (mode === 'ORBITAL') {
+    const globe = new THREE.Mesh(
+      new THREE.SphereGeometry(
+        3.5,
+        mobile ? 18 : 32,
+        mobile ? 18 : 32
+      ),
+
+      new THREE.MeshBasicMaterial({
+        color,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.18,
+      })
+    );
+
+    globe.position.set(5, 0, -4);
+
+    group.add(globe);
+
+    for (let i = 0; i < 6; i++) {
+      const orbit = new THREE.Mesh(
+        new THREE.TorusGeometry(
+          4 + i * 0.3,
+          0.025,
+          6,
+          80
+        ),
+
+        neon
+      );
+
+      orbit.position.copy(
+        globe.position
+      );
+
+      orbit.rotation.set(
+        i * 0.55,
+        i * 0.8,
+        i * 0.3
+      );
+
+      group.add(orbit);
+    }
+  }
+
+  group.userData.materials = [
+    chrome,
+    glass,
+    neon,
+  ];
+
+  return group;
+}
+
+// ============================================================
+// MAIN COMPONENT
+// ============================================================
 
 export default function Showreel() {
   const root = useRef(null);
   const frame = useRef(null);
   const canvas = useRef(null);
-  const content = useRef(null);
-  const timeline = useRef(null);
-  const colorRef = useRef(new THREE.Color('#ff5428'));
+  const copy = useRef(null);
+  const progress = useRef(null);
 
-  const [sceneIndex, setSceneIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [started, setStarted] = useState(false);
-  const [finished, setFinished] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const playingRef = useRef(true);
+  const visibleRef = useRef(true);
+  const resetRef = useRef(false);
 
-  const sceneData = SCENES[sceneIndex];
+  const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [fallback, setFallback] = useState(false);
+
+  const project = projects[active];
 
   useReveal(root);
 
-  // THREE.JS — 3D PARTICLES & NEON OBJECTS
+  // ==========================================================
+  // CGI ENGINE
+  // ==========================================================
 
   useEffect(() => {
     const host = canvas.current;
 
-    if (!host || reduceMotion()) return;
+    if (!host || !projects.length) return;
+
+    if (reduceMotion()) {
+      setFallback(true);
+      setPlaying(false);
+      playingRef.current = false;
+      return;
+    }
+
+    const mobile = window.innerWidth < 768;
 
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(
-      65,
-      host.clientWidth / Math.max(host.clientHeight, 1),
-      0.1,
-      100
+    scene.background =
+      new THREE.Color('#030303');
+
+    scene.fog = new THREE.FogExp2(
+      '#030303',
+      0.018
     );
 
-    camera.position.z = 9;
+    const camera =
+      new THREE.PerspectiveCamera(
+        55,
+        Math.max(host.clientWidth, 1) /
+          Math.max(host.clientHeight, 1),
+        0.1,
+        250
+      );
+
+    camera.position.set(0, 0, 16);
 
     let renderer;
 
     try {
       renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: true,
+        antialias: !mobile,
+        powerPreference: 'high-performance',
       });
     } catch {
+      setFallback(true);
       return;
     }
 
-    renderer.setSize(
-      host.clientWidth,
-      host.clientHeight
+    renderer.setPixelRatio(
+      Math.min(
+        window.devicePixelRatio || 1,
+        mobile ? 1 : 1.5
+      )
     );
 
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 1.5)
+    renderer.setSize(
+      Math.max(host.clientWidth, 1),
+      Math.max(host.clientHeight, 1)
     );
+
+    renderer.toneMapping =
+      THREE.ACESFilmicToneMapping;
+
+    renderer.toneMappingExposure = 1.1;
 
     host.appendChild(renderer.domElement);
 
-    // Main 3D object
+    // ========================================================
+    // LIGHTING
+    // ========================================================
 
-    const geometry = new THREE.TorusKnotGeometry(
-      1.8,
-      0.35,
-      100,
-      12
+    const ambient =
+      new THREE.AmbientLight(
+        '#ffffff',
+        1.5
+      );
+
+    scene.add(ambient);
+
+    const light =
+      new THREE.PointLight(
+        '#ff451a',
+        65,
+        50
+      );
+
+    light.position.set(0, 5, 10);
+
+    scene.add(light);
+
+    const rimLight =
+      new THREE.PointLight(
+        '#ffffff',
+        45,
+        60
+      );
+
+    rimLight.position.set(-8, 4, -5);
+
+    scene.add(rimLight);
+
+    const environment =
+      createEnvironment(renderer);
+
+    scene.environment =
+      environment.texture;
+
+    // ========================================================
+    // POST PROCESSING
+    // ========================================================
+
+    const composer =
+      new EffectComposer(renderer);
+
+    composer.addPass(
+      new RenderPass(scene, camera)
     );
 
-    const material = new THREE.MeshBasicMaterial({
-      color: colorRef.current,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.16,
-    });
+    const bloom = new UnrealBloomPass(
+      new THREE.Vector2(
+        host.clientWidth,
+        host.clientHeight
+      ),
 
-    const object = new THREE.Mesh(
-      geometry,
-      material
+      mobile ? 0.45 : 0.85,
+      0.55,
+      0.75
     );
 
-    scene.add(object);
-
-    // Floating particle system
-
-    const count = 1200;
-    const positions = new Float32Array(count * 3);
-
-    for (let i = 0; i < count * 3; i++) {
-      positions[i] = (Math.random() - 0.5) * 25;
+    if (!mobile) {
+      composer.addPass(bloom);
     }
 
-    const particleGeometry =
-      new THREE.BufferGeometry();
-
-    particleGeometry.setAttribute(
-      'position',
-      new THREE.BufferAttribute(positions, 3)
+    const warp = new ShaderPass(
+      WarpShader
     );
 
-    const particleMaterial =
-      new THREE.PointsMaterial({
-        color: colorRef.current,
-        size: 0.035,
-        transparent: true,
-        opacity: 0.65,
-      });
+    composer.addPass(warp);
 
-    const particles = new THREE.Points(
-      particleGeometry,
-      particleMaterial
+    composer.addPass(
+      new OutputPass()
     );
 
-    scene.add(particles);
+    // ========================================================
+    // PROJECT SCREENS
+    // ========================================================
 
-    // Neon rings
+    const loader =
+      new THREE.TextureLoader();
 
-    const rings = [];
+    const textures = [];
 
-    for (let i = 0; i < 5; i++) {
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(
-          2.5 + i * 0.5,
-          0.012,
-          8,
-          100
+    const environments = [];
+
+    const screens = [];
+
+    let disposed = false;
+
+    projects.forEach((item) => {
+      const group = new THREE.Group();
+
+      const width = 11.5;
+      const height = width * 0.5625;
+
+      const texture = loader.load(
+        item.image,
+
+        (loaded) => {
+          if (disposed) return;
+
+          const aspect =
+            loaded.image.width /
+            loaded.image.height;
+
+          const target = width / height;
+
+          if (aspect > target) {
+            loaded.repeat.x =
+              target / aspect;
+
+            loaded.offset.x =
+              (1 - loaded.repeat.x) / 2;
+          } else {
+            loaded.repeat.y =
+              aspect / target;
+
+            loaded.offset.y =
+              (1 - loaded.repeat.y) / 2;
+          }
+        }
+      );
+
+      texture.colorSpace =
+        THREE.SRGBColorSpace;
+
+      textures.push(texture);
+
+      const screen = new THREE.Mesh(
+        new THREE.PlaneGeometry(
+          width,
+          height
         ),
+
         new THREE.MeshBasicMaterial({
-          color: colorRef.current,
-          transparent: true,
-          opacity: 0.2,
+          map: texture,
+          toneMapped: false,
         })
       );
 
-      ring.rotation.x = i * 0.4;
-      ring.rotation.y = i * 0.3;
+      group.add(screen);
 
-      scene.add(ring);
-      rings.push(ring);
+      const back = new THREE.Mesh(
+        new THREE.BoxGeometry(
+          width + 0.3,
+          height + 0.3,
+          0.18
+        ),
+
+        new THREE.MeshStandardMaterial({
+          color: '#222222',
+          metalness: 0.9,
+          roughness: 0.15,
+        })
+      );
+
+      back.position.z = -0.12;
+
+      group.add(back);
+
+      const edgeSource =
+        new THREE.PlaneGeometry(
+          width + 0.1,
+          height + 0.1
+        );
+
+      const edgeGeometry =
+        new THREE.EdgesGeometry(
+          edgeSource
+        );
+
+      edgeSource.dispose();
+
+      const edge = new THREE.LineSegments(
+        edgeGeometry,
+
+        new THREE.LineBasicMaterial({
+          color: new THREE.Color(item.color)
+            .multiplyScalar(2),
+        })
+      );
+
+      edge.position.z = 0.04;
+
+      group.add(edge);
+
+      // Screen fragments for transitions
+
+      const fragments = [];
+
+      const cols = mobile ? 4 : 8;
+      const rows = mobile ? 3 : 5;
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const fragment =
+            new THREE.Mesh(
+              new THREE.BoxGeometry(
+                width / cols * 0.94,
+                height / rows * 0.94,
+                0.12
+              ),
+
+              new THREE.MeshStandardMaterial({
+                color: item.color,
+                metalness: 0.85,
+                roughness: 0.18,
+              })
+            );
+
+          fragment.userData.origin =
+            new THREE.Vector3(
+              (x + 0.5) * width / cols -
+                width / 2,
+
+              (y + 0.5) * height / rows -
+                height / 2,
+
+              0
+            );
+
+          fragment.visible = false;
+
+          group.add(fragment);
+
+          fragments.push(fragment);
+        }
+      }
+
+      group.visible = false;
+
+      scene.add(group);
+
+      screens.push({
+        group,
+        screen,
+        back,
+        edge,
+        fragments,
+      });
+
+      const cgi = createCGI(
+        item.mode,
+        item.color,
+        mobile
+      );
+
+      cgi.visible = false;
+
+      scene.add(cgi);
+
+      environments.push(cgi);
+    });
+
+    // ========================================================
+    // HYPERSPACE TUNNEL
+    // ========================================================
+
+    const tunnelCount = mobile ? 12 : 24;
+
+    const tunnel = [];
+
+    const tunnelMaterial =
+      new THREE.LineBasicMaterial({
+        color: '#ff451a',
+        transparent: true,
+        opacity: 0.3,
+      });
+
+    for (let i = 0; i < tunnelCount; i++) {
+      const points = [];
+
+      for (let j = 0; j <= 8; j++) {
+        const angle = j / 8 * TAU;
+
+        points.push(
+          new THREE.Vector3(
+            Math.cos(angle) * 11,
+            Math.sin(angle) * 8,
+            0
+          )
+        );
+      }
+
+      const mesh = new THREE.Line(
+        new THREE.BufferGeometry()
+          .setFromPoints(points),
+
+        tunnelMaterial
+      );
+
+      scene.add(mesh);
+
+      tunnel.push(mesh);
     }
 
-    let mouseX = 0;
-    let mouseY = 0;
+    // ========================================================
+    // HYPERSPEED INSTANCED PARTICLES
+    // ========================================================
 
-    const handleMouse = (event) => {
-      const rect = host.getBoundingClientRect();
+    const count = mobile ? 100 : 350;
 
-      mouseX =
-        ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    const particleGeometry =
+      new THREE.BoxGeometry(
+        0.025,
+        0.025,
+        1.8
+      );
 
-      mouseY =
-        ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-    };
+    const particleMaterial =
+      new THREE.MeshBasicMaterial({
+        color: '#ff451a',
+      });
 
-    const container = frame.current;
+    const particles =
+      new THREE.InstancedMesh(
+        particleGeometry,
+        particleMaterial,
+        count
+      );
 
-    container?.addEventListener(
-      'pointermove',
-      handleMouse
-    );
+    particles.frustumCulled = false;
+
+    const dummy = new THREE.Object3D();
+
+    const particleData =
+      Array.from(
+        { length: count },
+
+        () => ({
+          x: (Math.random() - 0.5) * 35,
+          y: (Math.random() - 0.5) * 22,
+          z: Math.random() * 120,
+          speed: 0.7 + Math.random() * 1.8,
+        })
+      );
+
+    scene.add(particles);
+
+    // ========================================================
+    // RESPONSIVE
+    // ========================================================
 
     const resize = () => {
-      const width = host.clientWidth;
-      const height = Math.max(host.clientHeight, 1);
+      const width =
+        Math.max(host.clientWidth, 1);
+
+      const height =
+        Math.max(host.clientHeight, 1);
 
       camera.aspect = width / height;
+
       camera.updateProjectionMatrix();
 
       renderer.setSize(width, height);
+
+      composer.setSize(width, height);
     };
 
-    const observer = new ResizeObserver(resize);
-    observer.observe(host);
+    let resizeObserver;
 
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver =
+        new ResizeObserver(resize);
+
+      resizeObserver.observe(host);
+    } else {
+      window.addEventListener(
+        'resize',
+        resize
+      );
+    }
+
+    let observer;
+
+    if (
+      typeof IntersectionObserver !==
+      'undefined'
+    ) {
+      observer =
+        new IntersectionObserver(
+          ([entry]) => {
+            visibleRef.current =
+              entry.isIntersecting;
+          }
+        );
+
+      observer.observe(host);
+    }
+
+    // ========================================================
+    // CINEMATIC ANIMATION ENGINE
+    // ========================================================
+
+    let elapsed = 0;
+    let previous = -1;
     let animationId;
+
     const clock = new THREE.Clock();
 
-    const animate = () => {
-      const time = clock.getElapsedTime();
+    const color = new THREE.Color();
 
-      object.rotation.x = time * 0.15;
-      object.rotation.y = time * 0.22;
+    const render = () => {
+      const cycle = elapsed % TOTAL;
 
-      particles.rotation.y = time * 0.035;
-      particles.rotation.x = time * 0.015;
-
-      material.color.lerp(colorRef.current, 0.05);
-      particleMaterial.color.lerp(
-        colorRef.current,
-        0.05
+      const index = Math.min(
+        projects.length - 1,
+        Math.floor(cycle / DURATION)
       );
 
-      rings.forEach((ring, index) => {
-        ring.rotation.z =
-          time * (0.1 + index * 0.025);
+      const local =
+        (cycle % DURATION) / DURATION;
 
-        ring.material.color.lerp(
-          colorRef.current,
-          0.05
+      const transitionIn =
+        Math.max(0, 1 - local / 0.12);
+
+      const transitionOut =
+        Math.max(
+          0,
+          (local - 0.85) / 0.15
         );
-      });
 
-      camera.position.x +=
-        (mouseX * 0.5 - camera.position.x) * 0.025;
+      const intensity =
+        Math.max(
+          transitionIn,
+          transitionOut
+        );
 
-      camera.position.y +=
-        (-mouseY * 0.5 - camera.position.y) * 0.025;
+      if (index !== previous) {
+        previous = index;
+
+        setActive(index);
+
+        screens.forEach(
+          ({ group }, i) => {
+            group.visible = i === index;
+          }
+        );
+
+        environments.forEach(
+          (group, i) => {
+            group.visible = i === index;
+          }
+        );
+      }
+
+      const item = projects[index];
+
+      color.set(item.color);
+
+      light.color.copy(color);
+
+      tunnelMaterial.color.copy(color);
+
+      particleMaterial.color.copy(color);
+
+      const current = screens[index];
+
+      // CAMERA CHOREOGRAPHY
+
+      const aspectFit = Math.max(
+        1,
+        1.35 / camera.aspect
+      );
+
+      camera.position.set(
+        Math.sin(local * TAU) * 1.1,
+
+        Math.cos(local * Math.PI) * 0.6,
+
+        (17 - local * 3.5 +
+          intensity * 3) * aspectFit
+      );
 
       camera.lookAt(0, 0, 0);
 
-      renderer.render(scene, camera);
+      camera.rotateZ(
+        Math.sin(local * TAU) * 0.045 +
+          intensity * 0.08
+      );
 
-      animationId = requestAnimationFrame(animate);
+      // PROJECT SCREEN MOTION
+
+      current.group.rotation.y =
+        Math.sin(local * Math.PI) * 0.16;
+
+      current.group.rotation.x =
+        Math.cos(local * Math.PI) * 0.08;
+
+      current.group.scale.setScalar(
+        0.9 + local * 0.15
+      );
+
+      current.screen.visible =
+        transitionOut < 0.65;
+
+      current.back.visible =
+        transitionOut < 0.65;
+
+      current.edge.visible =
+        transitionOut < 0.65;
+
+      // SHATTER TRANSITION
+
+      current.fragments.forEach(
+        (fragment, i) => {
+          fragment.visible =
+            transitionOut >= 0.65;
+
+          const origin =
+            fragment.userData.origin;
+
+          const force =
+            Math.max(
+              0,
+              (transitionOut - 0.65) / 0.35
+            );
+
+          fragment.position.set(
+            origin.x * (1 + force * 2),
+
+            origin.y * (1 + force * 2),
+
+            force * (3 + i % 5)
+          );
+
+          fragment.rotation.set(
+            force * i * 0.25,
+            force * i * 0.15,
+            force * i * 0.08
+          );
+        }
+      );
+
+      // UNIQUE CGI ENVIRONMENT
+
+      const cgi = environments[index];
+
+      cgi.rotation.z =
+        elapsed * 0.18;
+
+      cgi.rotation.y =
+        Math.sin(elapsed * 0.6) * 0.3;
+
+      cgi.children.forEach(
+        (mesh, i) => {
+          mesh.rotation.z +=
+            0.002 * (i % 3 + 1);
+        }
+      );
+
+      // TUNNEL WARP
+
+      tunnel.forEach((mesh, i) => {
+        const z =
+          ((elapsed * 35 + i * 7) %
+            (tunnelCount * 7));
+
+        mesh.position.z = z -
+          tunnelCount * 7 + 12;
+
+        mesh.rotation.z =
+          i * 0.08 + elapsed * 0.25;
+
+        mesh.scale.setScalar(
+          1 + intensity * 0.2
+        );
+      });
+
+      // PARTICLE SPEED
+
+      particleData.forEach((p, i) => {
+        dummy.position.set(
+          p.x,
+          p.y,
+
+          ((p.z +
+            elapsed * 45 * p.speed) %
+            120) - 100
+        );
+
+        dummy.scale.set(
+          1,
+          1,
+          1 + intensity * 7
+        );
+
+        dummy.updateMatrix();
+
+        particles.setMatrixAt(
+          i,
+          dummy.matrix
+        );
+      });
+
+      particles.instanceMatrix
+        .needsUpdate = true;
+
+      // CINEMATIC POST EFFECTS
+
+      warp.uniforms.strength.value =
+        intensity * 0.85;
+
+      warp.uniforms.time.value =
+        elapsed;
+
+      bloom.strength =
+        0.65 + intensity * 0.6;
+
+      if (progress.current) {
+        progress.current.style.transform =
+          `scaleX(${cycle / TOTAL})`;
+      }
+
+      composer.render();
     };
+
+    const animate = () => {
+      animationId =
+        requestAnimationFrame(animate);
+
+      const delta = Math.min(
+        clock.getDelta(),
+        0.05
+      );
+
+      if (resetRef.current) {
+        elapsed = 0;
+        previous = -1;
+        resetRef.current = false;
+        render();
+      }
+
+      if (
+        !playingRef.current ||
+        !visibleRef.current ||
+        document.hidden
+      ) {
+        return;
+      }
+
+      elapsed += delta;
+
+      render();
+    };
+
+    render();
 
     animate();
 
+    // ========================================================
+    // CLEANUP
+    // ========================================================
+
     return () => {
+      disposed = true;
+
       cancelAnimationFrame(animationId);
 
-      observer.disconnect();
+      observer?.disconnect();
 
-      container?.removeEventListener(
-        'pointermove',
-        handleMouse
+      resizeObserver?.disconnect();
+
+      window.removeEventListener(
+        'resize',
+        resize
       );
 
-      scene.traverse((item) => {
-        item.geometry?.dispose();
-        item.material?.dispose();
+      textures.forEach((texture) => {
+        texture.dispose();
       });
+
+      const geometries = new Set();
+      const materials = new Set();
+
+      scene.traverse((object) => {
+        if (object.geometry) {
+          geometries.add(object.geometry);
+        }
+
+        if (Array.isArray(object.material)) {
+          object.material.forEach(
+            (material) =>
+              materials.add(material)
+          );
+        } else if (object.material) {
+          materials.add(object.material);
+        }
+
+        object.userData.materials?.forEach(
+          (material) =>
+            materials.add(material)
+        );
+      });
+
+      geometries.forEach(
+        (geometry) => geometry.dispose()
+      );
+
+      materials.forEach(
+        (material) => material.dispose()
+      );
+
+      environment.dispose();
+
+      composer.passes.forEach(
+        (pass) => pass.dispose?.()
+      );
+
+      if (mobile) bloom.dispose();
+
+      composer.dispose();
 
       renderer.dispose();
 
@@ -294,175 +1206,90 @@ export default function Showreel() {
     };
   }, []);
 
-  // GSAP — SCENE TIMELINE
+  // ==========================================================
+  // FALLBACK SLIDESHOW
+  // ==========================================================
 
   useEffect(() => {
-    const tl = gsap.timeline({
-      paused: true,
+    if (!fallback || !playing) return;
 
-      onUpdate: () => {
-        setProgress(tl.progress() * 100);
-      },
+    const timer = setInterval(() => {
+      if (!document.hidden) {
+        setActive(
+          (i) => (i + 1) % projects.length
+        );
+      }
+    }, DURATION * 1000);
 
-      onComplete: () => {
-        setPlaying(false);
-        setFinished(true);
-      },
-    });
+    return () => clearInterval(timer);
+  }, [fallback, playing]);
 
-    const timer = { value: 0 };
-
-    let elapsed = 0;
-
-    SCENES.forEach((item, index) => {
-      tl.call(
-        () => setSceneIndex(index),
-        [],
-        elapsed
-      );
-
-      tl.to(
-        timer,
-        {
-          value: index + 1,
-          duration: item.duration,
-          ease: 'none',
-        },
-        elapsed
-      );
-
-      elapsed += item.duration;
-    });
-
-    timeline.current = tl;
-
-    return () => tl.kill();
-  }, []);
-
-  // CINEMATIC SCENE TRANSITIONS
+  // ==========================================================
+  // KINETIC TYPOGRAPHY
+  // ==========================================================
 
   useEffect(() => {
-    colorRef.current.set(sceneData.color);
-
-    if (reduceMotion()) return;
+    if (!copy.current || reduceMotion()) return;
 
     const ctx = gsap.context(() => {
-      const transition = gsap.timeline();
+      gsap.fromTo(
+        '.hx-title',
 
-      transition
-        .fromTo(
-          '.sr-flash',
-          { opacity: 0.75 },
-          {
-            opacity: 0,
-            duration: 0.45,
-            ease: 'power2.out',
-          }
-        )
-        .fromTo(
-          '.sr-title',
-          {
-            y: 90,
-            opacity: 0,
-            scale: 1.25,
-            rotateX: -40,
-            filter: 'blur(15px)',
-          },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            rotateX: 0,
-            filter: 'blur(0px)',
-            duration: 0.9,
-            ease: 'expo.out',
-          },
-          0
-        )
-        .fromTo(
-          '.sr-subtitle, .sr-stack span',
-          {
-            y: 20,
-            opacity: 0,
-          },
-          {
-            y: 0,
-            opacity: 1,
-            stagger: 0.05,
-            duration: 0.5,
-          },
-          0.35
-        );
+        {
+          y: 70,
+          scale: 1.12,
+          opacity: 0,
+          skewY: 5,
+        },
 
-      if (sceneData.image) {
-        transition.fromTo(
-          '.sr-screen',
-          {
-            scale: 0.65,
-            opacity: 0,
-            rotateY: -35,
-            rotateX: 15,
-            z: -200,
-          },
-          {
-            scale: 1,
-            opacity: 1,
-            rotateY: -8,
-            rotateX: 5,
-            z: 0,
-            duration: 1.3,
-            ease: 'expo.out',
-          },
-          0.15
-        );
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          skewY: 0,
+          duration: 0.3,
+          ease: 'expo.out',
+        }
+      );
 
-        gsap.to('.sr-screen', {
-          y: -12,
-          rotateY: 5,
-          duration: 3,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-      }
-    }, content);
+      gsap.fromTo(
+        '.hx-category, .hx-stack span',
+
+        {
+          x: -20,
+          opacity: 0,
+        },
+
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.25,
+          stagger: 0.02,
+        }
+      );
+    }, copy);
 
     return () => ctx.revert();
-  }, [sceneIndex, started]);
+  }, [active]);
 
-  // PLAYER CONTROLS
+  // ==========================================================
+  // CONTROLS
+  // ==========================================================
 
   const toggle = () => {
-    const tl = timeline.current;
+    playingRef.current =
+      !playingRef.current;
 
-    if (!tl) return;
-
-    if (playing) {
-      tl.pause();
-      setPlaying(false);
-      return;
-    }
-
-    setStarted(true);
-
-    if (finished) {
-      setSceneIndex(0);
-      setFinished(false);
-      tl.restart();
-    } else {
-      tl.play();
-    }
-
-    setPlaying(true);
+    setPlaying(playingRef.current);
   };
 
   const replay = () => {
-    setStarted(true);
-    setFinished(false);
-    setSceneIndex(0);
-    setPlaying(true);
+    resetRef.current = true;
 
-    timeline.current?.restart();
+    playingRef.current = true;
+
+    setPlaying(true);
+    setActive(0);
   };
 
   const fullscreen = async () => {
@@ -470,12 +1297,19 @@ export default function Showreel() {
       if (document.fullscreenElement) {
         await document.exitFullscreen();
       } else {
-        await frame.current?.requestFullscreen();
+        await frame.current
+          ?.requestFullscreen?.();
       }
     } catch {
-      // Fullscreen may be unavailable on some devices.
+      // Fullscreen unavailable.
     }
   };
+
+  if (!project) return null;
+
+  // ==========================================================
+  // INTERFACE
+  // ==========================================================
 
   return (
     <section
@@ -487,183 +1321,164 @@ export default function Showreel() {
         className="sec__label mono"
         data-fade
       >
-        <span>(05) Project Showreel</span>
-        <span>Development · Design · Technology</span>
+        <span>(05) Selected Projects</span>
+
+        <span>
+          Real-Time Developer Showcase
+        </span>
       </div>
 
       <i className="sec__line" data-line />
 
       <h2 className="display h-xl glitch">
-        <Words text="BEYOND THE|CODE." />
+        <Words text="BEYOND|THE CODE." />
       </h2>
 
       <div
-        className="sr-frame"
+        className="hx-frame"
         ref={frame}
-        style={{ '--sr-neon': sceneData.color }}
+        style={{
+          '--hx-color': project.color,
+        }}
       >
-        <div className="sr-grid" />
-
         <div
-          className="sr-canvas"
+          className="hx-canvas"
           ref={canvas}
           aria-hidden="true"
         />
 
-        <div className="sr-glow" />
-        <div className="sr-scanlines" />
+        {fallback && (
+          <img
+            className="hx-fallback"
+            src={project.image}
+            alt={project.name}
+          />
+        )}
 
-        {/* TOP HUD */}
+        <div className="hx-vignette" />
 
-        <div className="sr-hud">
-          <span>
-            <i className="sr-dot" />
-            PROJECT SHOWREEL
-          </span>
+        <div className="hx-gradient" />
 
-          <span>ARJUN® / 2026</span>
+        <div className="hx-header">
+          <div>
+            <i />
 
-          <span>
-            {String(sceneIndex + 1).padStart(2, '0')}
-            /
-            {String(SCENES.length).padStart(2, '0')}
-          </span>
-        </div>
-
-        {/* CINEMATIC CONTENT */}
-
-        <div
-          className={`sr-content ${
-            sceneData.image ? 'sr-has-project' : ''
-          }`}
-          ref={content}
-        >
-          <div className="sr-flash" />
-
-          <div className="sr-copy">
-            <div className="sr-label">
-              [ {sceneData.label} ]
-            </div>
-
-            <h3 className="sr-title">
-              {sceneData.title}
-            </h3>
-
-            <p className="sr-subtitle">
-              {sceneData.subtitle}
-            </p>
-
-            {sceneData.stack && (
-              <div className="sr-stack">
-                {sceneData.stack.slice(0, 5).map(
-                  (tech) => (
-                    <span key={tech}>{tech}</span>
-                  )
-                )}
-              </div>
-            )}
-          </div>
-
-          {sceneData.image && (
-            <div className="sr-screen-wrap">
-              <div className="sr-screen">
-                <div className="sr-browser">
-                  <span />
-                  <span />
-                  <span />
-                  <small>PROJECT PREVIEW</small>
-                </div>
-
-                <img
-                  src={sceneData.image}
-                  alt={`${sceneData.title} website preview`}
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* START OVERLAY */}
-
-        {!started && (
-          <div className="sr-start">
-            <span className="sr-start-kicker">
-              SELECTED WORKS — 2026
-            </span>
-
-            <h3>
-              BEYOND
-              <br />
-              <em>THE CODE.</em>
-            </h3>
-
-            <button
-              className="sr-start-button"
-              onClick={toggle}
-            >
-              <span>▶</span>
-              PLAY SHOWREEL
-            </button>
+            ARJUN ADURKAR
 
             <small>
-              {TOTAL_DURATION} SEC · REAL-TIME 3D
+              SOFTWARE DEVELOPER / 2026
             </small>
           </div>
-        )}
 
-        {/* FINISH OVERLAY */}
+          <span className="hx-engine">
+            {fallback
+              ? 'PROJECT SHOWCASE'
+              : 'HYPERSPACE ENGINE'}
+          </span>
 
-        {finished && (
-          <div className="sr-end">
-            <span>END OF SHOWREEL</span>
+          <span>V.04</span>
+        </div>
 
-            <h3>LET'S BUILD.</h3>
+        <div
+          className="hx-watermark"
+          aria-hidden="true"
+        >
+          {project.num}
+        </div>
 
-            <button onClick={replay}>
-              ↻ WATCH AGAIN
-            </button>
+        <div className="hx-copy" ref={copy}>
+          <div className="hx-label">
+            <span>
+              PROJECT / {project.num}
+            </span>
+
+            <span>
+              {project.mode}
+            </span>
           </div>
-        )}
 
-        {/* PLAYER CONTROLS */}
+          <div className="hx-mask">
+            <h3 className="hx-title">
+              {project.short}
+            </h3>
+          </div>
 
-        <div className="sr-controls">
-          <div className="sr-progress">
+          <p className="hx-category">
+            {project.category}
+          </p>
+
+          <div className="hx-stack">
+            {project.stack
+              .slice(0, 4)
+              .map((tech) => (
+                <span key={tech}>
+                  {tech}
+                </span>
+              ))}
+          </div>
+        </div>
+
+        <div className="hx-index">
+          {projects.map((item, index) => (
+            <span
+              key={item.num}
+              className={
+                active === index
+                  ? 'active'
+                  : ''
+              }
+            >
+              {item.num}
+            </span>
+          ))}
+        </div>
+
+        <div className="hx-controls">
+          <div className="hx-progress">
             <div
-              style={{ width: `${progress}%` }}
+              ref={progress}
+              style={
+                fallback
+                  ? {
+                      transform:
+                        `scaleX(${(active + 1) / projects.length})`,
+                    }
+                  : undefined
+              }
             />
           </div>
 
-          <div className="sr-control-row">
+          <div className="hx-control-row">
             <button
+              type="button"
               onClick={toggle}
               aria-label={
-                playing ? 'Pause showreel' : 'Play showreel'
+                playing ? 'Pause' : 'Play'
               }
             >
               {playing ? 'Ⅱ' : '▶'}
             </button>
 
             <button
+              type="button"
               onClick={replay}
-              aria-label="Replay showreel"
+              aria-label="Restart"
             >
               ↻
             </button>
 
-            <span className="sr-time">
-              {Math.floor(
-                (progress / 100) * TOTAL_DURATION
-              )}s / {TOTAL_DURATION}s
+            <span className="hx-counter">
+              {project.num} / {projects.length}
             </span>
 
-            <span className="sr-live">
-              REAL-TIME 3D
+            <span className="hx-loop">
+              {TOTAL} SEC / ∞ LOOP
             </span>
 
             <button
+              type="button"
               onClick={fullscreen}
-              aria-label="Toggle fullscreen"
+              aria-label="Fullscreen"
             >
               ⛶
             </button>
@@ -671,9 +1486,14 @@ export default function Showreel() {
         </div>
       </div>
 
-      <div className="sr-footer mono">
-        <span>DESIGNED & DEVELOPED BY ARJUN ADURKAR</span>
-        <span>REACT × GSAP × THREE.JS</span>
+      <div className="hx-footer mono">
+        <span>
+          ENGINEERED BY ARJUN ADURKAR
+        </span>
+
+        <span>
+          REACT / THREE.JS / GLSL / GSAP
+        </span>
       </div>
     </section>
   );

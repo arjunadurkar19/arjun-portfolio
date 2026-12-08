@@ -1,5 +1,5 @@
 // ============================================================
-//  ARJUN ADURKAR — PROFESSIONAL PORTFOLIO
+//  ARJUN ADURKAR — PROFESSIONAL DEVELOPER PORTFOLIO
 //  CENTRAL DATA CONFIGURATION
 // ============================================================
 
@@ -19,7 +19,7 @@ export const IMAGES = {
 };
 
 // ============================================================
-//  02. PERSONAL PROFILE
+//  02. PROFESSIONAL PROFILE
 // ============================================================
 
 export const PROFILE = {
@@ -27,7 +27,7 @@ export const PROFILE = {
 
   role: 'Frontend Developer',
 
-  secondaryRole: 'Creative Designer & Aspiring Full-Stack Developer',
+  secondaryRole: 'React.js Developer & Aspiring Full-Stack Engineer',
 
   location: 'Kolhapur, Maharashtra, India',
 
@@ -36,7 +36,7 @@ export const PROFILE = {
   status: 'Open to Work',
 
   tagline:
-    'Transforming creative ideas into immersive digital experiences through design, technology and code.',
+    'Building scalable web applications, immersive digital experiences and modern user interfaces through clean code, innovative technology and thoughtful engineering.',
 };
 
 // ============================================================
@@ -45,6 +45,8 @@ export const PROFILE = {
 
 export const CONTACT = {
   email: 'arjunadurkar@gmail.com',
+
+  phone: '+91 7745052030',
 
   linkedin: 'https://www.linkedin.com/in/arjunadurkar/',
 
@@ -60,7 +62,7 @@ export const CONTACT = {
 export const NAV = [
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
-  { id: 'work', label: 'Work' },
+  { id: 'work', label: 'Projects' },
   { id: 'showreel', label: 'Showreel' },
   { id: 'experience', label: 'Experience' },
   { id: 'contact', label: 'Contact' },
@@ -74,33 +76,34 @@ export const isPlaceholder = (url) =>
   !url || /YOUR|example\.com|PLACEHOLDER/i.test(url);
 
 // ============================================================
-//  06. TECHNICAL & CREATIVE SKILLS
+//  06. TECHNICAL SKILLS
 // ============================================================
 
 export const SKILLS = [
   {
     name: 'React.js',
-    group: 'Frontend',
+    group: 'Frontend Development',
     note: 'Hooks, Components & State Management',
     cls: 'c3 r2',
   },
 
   {
     name: 'JavaScript',
-    group: 'Language',
-    note: 'ES6+ & DOM Manipulation',
+    group: 'Programming Language',
+    note: 'ES6+, DOM & Asynchronous Programming',
     cls: 'c2',
   },
 
   {
     name: 'HTML5',
-    group: 'Markup',
+    group: 'Web Development',
+    note: 'Semantic HTML',
     cls: 'c1',
   },
 
   {
     name: 'CSS3',
-    group: 'Styling',
+    group: 'Frontend Styling',
     note: 'Responsive Design & Animations',
     cls: 'c2',
   },
@@ -108,110 +111,126 @@ export const SKILLS = [
   {
     name: 'Bootstrap',
     group: 'CSS Framework',
+    note: 'Responsive UI Components',
     cls: 'c1',
   },
 
   {
+    name: 'Tailwind CSS',
+    group: 'CSS Framework',
+    note: 'Utility-First Styling',
+    cls: 'c2',
+  },
+
+  {
     name: 'React Router',
-    group: 'Navigation',
-    note: 'Client-Side Routing',
+    group: 'Application Routing',
+    note: 'Client-Side Navigation',
+    cls: 'c2',
+  },
+
+  {
+    name: 'React Hooks',
+    group: 'State & Lifecycle',
+    note: 'useState, useEffect & useContext',
     cls: 'c2',
   },
 
   {
     name: 'Axios',
     group: 'HTTP Client',
+    note: 'API Communication',
     cls: 'c1',
   },
 
   {
     name: 'REST API',
     group: 'API Integration',
-    note: 'CRUD Operations',
+    note: 'GET, POST, PUT & DELETE',
     cls: 'c2',
   },
 
   {
     name: 'PHP',
-    group: 'Backend',
-    note: 'API Development',
+    group: 'Backend Development',
+    note: 'Server-Side Logic & REST APIs',
     cls: 'c2',
   },
 
   {
     name: 'MySQL',
-    group: 'Database',
-    note: 'Relational Database',
+    group: 'Relational Database',
+    note: 'Database Management & SQL',
     cls: 'c2',
   },
 
   {
     name: 'SQLite',
     group: 'Database',
+    note: 'Application Data Management',
     cls: 'c1',
   },
 
   {
     name: 'Node.js',
-    group: 'Backend',
+    group: 'Backend Development',
     note: 'Currently Learning',
     learning: true,
     cls: 'c2',
   },
 
   {
+    name: 'CRUD Operations',
+    group: 'Full-Stack Development',
+    note: 'Create, Read, Update & Delete',
+    cls: 'c2',
+  },
+
+  {
     name: 'Git & GitHub',
     group: 'Version Control',
+    note: 'Repositories & Source Code Management',
     cls: 'c2',
   },
 
   {
     name: 'Vite',
     group: 'Build Tool',
+    note: 'Modern Frontend Development',
     cls: 'c1',
+  },
+
+  {
+    name: 'LocalStorage',
+    group: 'Browser Storage',
+    note: 'Client-Side Data Persistence',
+    cls: 'c2',
+  },
+
+  {
+    name: 'Responsive Design',
+    group: 'Frontend Engineering',
+    note: 'Desktop, Tablet & Mobile Interfaces',
+    cls: 'c2',
   },
 
   {
     name: 'Web Deployment',
-    group: 'Hosting',
+    group: 'Hosting & Deployment',
     note: 'Render, Hostinger & Alwaysdata',
     cls: 'c3',
-  },
-
-  {
-    name: 'Adobe After Effects',
-    group: 'Motion Graphics & VFX',
-    cls: 'c2',
-  },
-
-  {
-    name: 'Premiere Pro',
-    group: 'Video Editing',
-    cls: 'c2',
-  },
-
-  {
-    name: 'Photoshop',
-    group: 'Graphic Design',
-    cls: 'c1',
-  },
-
-  {
-    name: 'Blender',
-    group: '3D Design & Animation',
-    cls: 'c1',
   },
 ];
 
 // ============================================================
-//  07. FEATURED PROJECTS
+//  07. FEATURED DEVELOPMENT PROJECTS
 // ============================================================
 
 export const PROJECTS = [
 
-  // ----------------------------------------------------------
+  // ==========================================================
   //  PROJECT 01 — OFFMODE
-  // ----------------------------------------------------------
+  // ==========================================================
 
   {
     num: '01',
@@ -223,15 +242,16 @@ export const PROJECTS = [
     category: 'Full-Stack E-commerce & Retail POS',
 
     description:
-      'A premium fashion e-commerce platform combining modern retail experiences, a 150-product catalogue, advanced shopping cart, demo payments, barcode billing and inventory management.',
+      'A modern full-stack fashion e-commerce platform combining premium user interfaces, a 150-product catalogue, shopping cart functionality, demo payment workflows, barcode billing, inventory management and administrative controls within a unified digital retail experience.',
 
     stack: [
       'React.js',
+      'JavaScript',
       'Node.js',
       'SQLite',
       'Axios',
-      'Vite',
       'REST API',
+      'Vite',
     ],
 
     image: `${base}images/project-1.jpg`,
@@ -241,25 +261,41 @@ export const PROJECTS = [
     live: 'https://offmode.onrender.com',
 
     details: [
-      'Developed a full-stack fashion e-commerce platform featuring a 150-product catalogue.',
+      'Developed a full-stack fashion e-commerce application featuring a 150-product catalogue.',
 
-      'Designed a premium responsive shopping interface with modern typography and visual styling.',
+      'Designed a modern responsive shopping interface optimized for desktop, tablet and mobile devices.',
 
-      'Implemented shopping cart functionality and multiple demo payment options.',
+      'Developed reusable React components for navigation, product cards and shopping interfaces.',
 
-      'Developed product invoices, barcode billing and retail POS features.',
+      'Implemented dynamic product browsing and shopping cart functionality.',
 
-      'Integrated an admin dashboard for product and inventory management.',
+      'Developed demo payment workflows and order management interfaces.',
 
-      'Used React.js, Node.js and SQLite for frontend, backend and database operations.',
+      'Implemented product invoices and barcode-based billing functionality.',
 
-      'Deployed the application on Render with GitHub integration.',
+      'Developed retail point-of-sale features for product billing.',
+
+      'Created an administrative dashboard for managing products and inventory.',
+
+      'Used Node.js for backend application development.',
+
+      'Integrated SQLite for application data storage and management.',
+
+      'Integrated REST APIs using Axios for frontend and backend communication.',
+
+      'Organized the application using a modular project architecture.',
+
+      'Managed source code using Git and GitHub version control.',
+
+      'Deployed the application on Render using GitHub integration.',
+
+      'Payment functionality is intended for demonstration purposes only.',
     ],
   },
 
-  // ----------------------------------------------------------
-  //  PROJECT 02 — BVR INSURANCE
-  // ----------------------------------------------------------
+  // ==========================================================
+  //  PROJECT 02 — BVR INSURANCE BROKING
+  // ==========================================================
 
   {
     num: '02',
@@ -268,10 +304,10 @@ export const PROJECTS = [
 
     name: 'BVR Insurance Broking',
 
-    category: 'Corporate Website · Client Project',
+    category: 'Corporate Website · Real-World Client Project',
 
     description:
-      'A professional corporate website developed for an insurance broking business to strengthen its digital presence, customer engagement and brand credibility.',
+      'A professional corporate website developed for an insurance broking business, combining responsive frontend development, interactive service presentations, customer enquiry functionality, search engine optimization and modern digital branding to strengthen the company’s online presence.',
 
     stack: [
       'HTML5',
@@ -279,6 +315,7 @@ export const PROJECTS = [
       'JavaScript',
       'Bootstrap',
       'AOS',
+      'SEO',
     ],
 
     image: `${base}images/project-2.jpg`,
@@ -290,23 +327,39 @@ export const PROJECTS = [
     details: [
       'Developed a real-world corporate website for an insurance broking client.',
 
-      'Designed a fully responsive interface optimized for desktop, tablet and mobile devices.',
+      'Designed a professional responsive interface for desktop, tablet and mobile devices.',
 
-      'Implemented animated hero sliders, service sections and business statistics.',
+      'Developed interactive hero sliders and service presentation sections.',
 
-      'Integrated WhatsApp communication and customer enquiry forms.',
+      'Created company information and business experience sections.',
 
-      'Added customer reviews, partner showcases and interactive contact sections.',
+      'Implemented animated business statistics and dynamic counters.',
 
-      'Implemented SEO-friendly structure and structured data.',
+      'Integrated WhatsApp communication for direct customer enquiries.',
 
-      'Deployed the website on Hostinger with a custom business domain.',
+      'Developed customer enquiry and contact interfaces.',
+
+      'Implemented customer review sections and insurance partner showcases.',
+
+      'Integrated business location and contact information.',
+
+      'Used Bootstrap to develop responsive and reusable interface components.',
+
+      'Implemented scroll-based animations using AOS.',
+
+      'Developed an SEO-friendly website structure with structured data.',
+
+      'Managed project source code using Git and GitHub.',
+
+      'Deployed the website on Hostinger using a custom business domain.',
+
+      'Delivered a professional website focused on usability and business requirements.',
     ],
   },
 
-  // ----------------------------------------------------------
+  // ==========================================================
   //  PROJECT 03 — ROCKSTAR CINEMA
-  // ----------------------------------------------------------
+  // ==========================================================
 
   {
     num: '03',
@@ -315,17 +368,17 @@ export const PROJECTS = [
 
     name: 'RØCKSTAR — Immersive Cinema Experience',
 
-    category: 'Interactive 3D Movie Discovery Platform',
+    category: 'Interactive Movie Discovery Web Application',
 
     description:
-      'An immersive cinematic movie discovery platform combining bold typography, interactive 3D animations, dynamic movie collections and TMDB API integration.',
+      'An immersive React-based movie discovery platform featuring dynamic entertainment content, interactive user interfaces, cinematic animations, movie search, genre filtering, personalized watchlists and real-time movie information through TMDB REST API integration.',
 
     stack: [
       'React.js',
       'JavaScript',
+      'CSS3',
       'Vite',
       'TMDB API',
-      'CSS3',
       'REST API',
       'LocalStorage',
     ],
@@ -337,37 +390,53 @@ export const PROJECTS = [
     live: 'https://rockstar-cinema.onrender.com',
 
     details: [
-      'Designed a premium cinematic interface featuring seven immersive vertical scroll sections.',
+      'Developed an interactive movie discovery application using React.js.',
 
-      'Integrated TMDB REST API for dynamic movies, TV shows, posters, ratings and trailers.',
+      'Designed seven immersive vertical scroll sections with a cinematic interface.',
 
-      'Implemented interactive 3D CSS animations and cinematic transitions.',
+      'Integrated the TMDB REST API for dynamic entertainment content.',
 
-      'Developed movie search, genre filtering and mood-based movie discovery.',
+      'Implemented dynamic movie and television show listings.',
 
-      'Created a Cinema Time Machine experience for exploring movies.',
+      'Integrated movie posters, ratings, descriptions and trailer information.',
 
-      'Implemented persistent movie watchlists using LocalStorage.',
+      'Developed movie search functionality for discovering entertainment content.',
 
-      'Developed a responsive React interface and deployed the application on Render.',
+      'Implemented genre-based movie filtering interfaces.',
+
+      'Developed mood-based movie discovery functionality.',
+
+      'Created a Cinema Time Machine experience for exploring movies across different periods.',
+
+      'Implemented persistent movie watchlists using browser LocalStorage.',
+
+      'Developed reusable React components for movie cards and dynamic content.',
+
+      'Implemented interactive CSS animations and cinematic page transitions.',
+
+      'Created responsive layouts for desktop and mobile devices.',
+
+      'Managed source code using Git and GitHub version control.',
+
+      'Deployed the application on Render.',
     ],
   },
 
-  // ----------------------------------------------------------
+  // ==========================================================
   //  PROJECT 04 — APPLE STORE
-  // ----------------------------------------------------------
+  // ==========================================================
 
   {
     num: '04',
 
     short: 'APPLE STORE',
 
-    name: 'Apple Store — Full Stack E-commerce',
+    name: 'Apple Store — Full-Stack E-commerce',
 
-    category: 'Full-Stack E-commerce Platform',
+    category: 'Full-Stack E-commerce & Inventory Management',
 
     description:
-      'An Apple-inspired full-stack e-commerce platform featuring a premium responsive shopping experience, dynamic product catalogue, customer accounts, shopping cart, inventory management and an admin dashboard.',
+      'An Apple-inspired full-stack e-commerce application featuring dynamic product catalogues, customer authentication interfaces, shopping cart management, checkout workflows, inventory management and administrative controls using React.js, PHP, MySQL and REST API architecture.',
 
     stack: [
       'React.js',
@@ -377,6 +446,7 @@ export const PROJECTS = [
       'Axios',
       'Bootstrap',
       'REST API',
+      'React Router',
       'Vite',
     ],
 
@@ -387,97 +457,142 @@ export const PROJECTS = [
     live: 'https://arjunapplestore.alwaysdata.net/',
 
     details: [
-      'Designed a premium Apple-inspired responsive user interface with modern animations and interactive components.',
+      'Developed a full-stack e-commerce application inspired by modern Apple product experiences.',
 
-      'Developed a full-stack e-commerce architecture using React.js, PHP and MySQL.',
+      'Designed a premium responsive frontend using React.js and CSS.',
 
-      'Integrated REST APIs using Axios for dynamic product listings, search, category filtering and CRUD operations.',
+      'Developed reusable React components for product cards, navigation and shopping interfaces.',
 
-      'Implemented customer registration, authentication, shopping cart and checkout interfaces.',
+      'Implemented dynamic product catalogues for smartphones, laptops, tablets, watches and accessories.',
 
-      'Developed transactional order placement, demo payment simulation, stock validation and invoice functionality.',
+      'Developed product search and category-based filtering functionality.',
 
-      'Designed an admin dashboard for product, category, inventory, customer and order management.',
+      'Created individual product detail pages with dynamic product information.',
+
+      'Implemented client-side navigation using React Router.',
+
+      'Developed PHP REST APIs for communication between frontend and backend layers.',
+
+      'Integrated Axios for API requests and dynamic data management.',
+
+      'Implemented CRUD operations for application data management.',
+
+      'Developed customer registration and login interfaces.',
+
+      'Created shopping cart and customer account management interfaces.',
+
+      'Developed checkout, demo payment and invoice workflows.',
+
+      'Designed an administrative dashboard for product and category management.',
+
+      'Developed inventory, customer and order management interfaces.',
+
+      'Used MySQL for relational database management.',
+
+      'Managed project source code using Git and GitHub.',
 
       'Deployed the React frontend, PHP backend and MySQL database on Alwaysdata using SSH and SCP.',
 
-      'Hosted checkout currently has a demo API restriction. Online order and invoice workflows remain pending verification. No real financial transactions are processed.',
+      'The hosted product catalogue is available for demonstration.',
+
+      'Hosted checkout currently has a demo API restriction. Online order placement and invoice workflows remain pending verification.',
+
+      'No real financial transactions are processed by this demonstration application.',
     ],
   },
 
-  // ----------------------------------------------------------
+  // ==========================================================
   //  PROJECT 05 — TRAVEL RECOMMENDATION SYSTEM
-  //  Temporarily hidden until project completion.
-  // ----------------------------------------------------------
+  // ==========================================================
 
-  /*
   {
     num: '05',
 
-    short: 'TRAVEL RECOMMENDER',
+    short: 'SMART TRAVEL',
 
-    name: 'Travel Recommendation System',
+    name: 'SMART TRAVEL — Intelligence Meets Exploration',
 
-    category: 'Final Year Academic Project',
+    category: 'AI & ML Travel Platform · Final Year Group Project',
 
     description:
-      'An academic project exploring personalized travel destination recommendations.',
+      'An intelligent travel recommendation system designed to simplify personalized travel planning through destination discovery, recommendation algorithms, user preferences, interactive itinerary planning, destination comparison, weather information and personalized trip management within a modern full-stack web application.',
 
-    stack: [],
+    stack: [
+      'React.js',
+      'JavaScript',
+      'Tailwind CSS',
+      'Vite',
+      'REST API',
+      'Python',
+      'Machine Learning',
+      'Recommendation System',
+    ],
 
     image: `${base}images/project-5.jpg`,
 
-    github: '',
+    github:
+      'https://github.com/arjunadurkar19/travel-recommendation-system',
 
     live: '',
 
     details: [
-      'Final year academic project focused on travel recommendations.',
-    ],
-  },
-  */
+      'Developed as a final-year Computer Science and Engineering group project.',
 
-  // ----------------------------------------------------------
-  //  PROJECT 06 — CREATIVE VISUALS
-  // ----------------------------------------------------------
+      'Focused on personalized travel recommendations and intelligent destination discovery.',
 
-  {
-    num: '06',
+      'Designed a modern responsive frontend using React.js, JavaScript and Tailwind CSS.',
 
-    short: 'CREATIVE VISUALS',
+      'Developed an interactive landing page focused on travel exploration.',
 
-    name: 'Creative Visuals — Beyond the Frame',
+      'Explored artificial intelligence and machine learning approaches for travel recommendation.',
 
-    category: 'Motion Graphics · VFX · Visual Design',
+      'Designed user preference collection interfaces for gathering travel interests and requirements.',
 
-    description:
-      'A creative collection exploring cinematic storytelling, motion graphics, visual effects, graphic design and 3D visual experiences.',
+      'Created destination recommendation interfaces based on personalized travel preferences.',
 
-    stack: [
-      'Adobe After Effects',
-      'Premiere Pro',
-      'Photoshop',
-      'Blender',
-    ],
+      'Developed destination discovery interfaces for exploring travel locations.',
 
-    image: `${base}images/project-6.jpg`,
+      'Designed detailed destination pages to present relevant travel information.',
 
-    github: '',
+      'Developed destination comparison interfaces for evaluating multiple travel options.',
 
-    live: '#showreel',
+      'Created interactive trip planning interfaces for organizing travel itineraries.',
 
-    details: [
-      'Creative video editing and cinematic visual storytelling.',
+      'Designed saved-trip management interfaces for accessing preferred travel plans.',
 
-      'Motion graphics and visual effects using Adobe After Effects.',
+      'Developed user registration and login interfaces.',
 
-      'Video editing and post-production using Adobe Premiere Pro.',
+      'Implemented protected route architecture for authenticated application sections.',
 
-      'Graphic design and visual compositions using Adobe Photoshop.',
+      'Designed a personalized user dashboard for managing travel information.',
 
-      'Exploration of 3D modelling and animation using Blender.',
+      'Created a dedicated administrative dashboard interface.',
 
-      'Combining creative design principles with modern web development.',
+      'Included a weather information component to support destination exploration.',
+
+      'Used reusable React components to maintain a modular frontend architecture.',
+
+      'Used context-based state management for application-level functionality.',
+
+      'Designed responsive layouts using Tailwind CSS.',
+
+      'Organized the project into separate frontend and backend architectures.',
+
+      'Explored Python-based backend and recommendation system integration.',
+
+      'Collaborated within an academic development team.',
+
+      'Maintained source code and project updates using Git and GitHub.',
+
+      'Preserved the original project contribution history and upstream repository relationship.',
+
+      'Successfully launched the frontend landing page in the local development environment.',
+
+      'Complete backend integration, recommendation accuracy and end-to-end functionality remain pending verification.',
+
+      'Currently presented as an academic project showcase through interface screenshots and GitHub source code.',
+
+      'Public live deployment is not currently available.',
     ],
   },
 ];
@@ -488,9 +603,9 @@ export const PROJECTS = [
 
 export const TIMELINE = [
 
-  // ----------------------------------------------------------
+  // ==========================================================
   //  EDUCATION
-  // ----------------------------------------------------------
+  // ==========================================================
 
   {
     type: 'Education',
@@ -502,63 +617,80 @@ export const TIMELINE = [
     period: '2022 — 2026',
 
     text:
-      'Academic foundation in computer science, programming, database management, software development, problem-solving and modern web technologies.',
+      'Academic foundation in computer science, programming, software engineering, database management, problem-solving and modern web technologies. Developed practical academic projects involving responsive web applications, full-stack development, database integration and intelligent recommendation systems.',
   },
 
-  // ----------------------------------------------------------
-  //  FIRST INTERNSHIP
-  // ----------------------------------------------------------
+  // ==========================================================
+  //  INTERNSHIP 01 — PLATO MINDS
+  // ==========================================================
 
   {
     type: 'Internship',
 
-    title: 'Web Development Intern',
+    title: 'Full-Stack Web Development Intern',
 
-    org: 'Web Development Internship',
+    org: 'Plato Minds',
 
     period: '',
 
     text:
-      'Developed an online jersey store using HTML5, CSS3, JavaScript, Bootstrap and PHP. Gained practical experience in responsive web development, database integration, product management and e-commerce functionality.',
+      'Gained practical experience in full-stack web development through the development of an online jersey e-commerce application using HTML5, CSS3, JavaScript, Bootstrap and PHP. Worked on responsive frontend interfaces, product management, database integration, shopping functionality and practical web development workflows.',
   },
 
-  // ----------------------------------------------------------
-  //  SECOND INTERNSHIP
-  // ----------------------------------------------------------
+  // ==========================================================
+  //  INTERNSHIP 02 — SOFTTECH
+  // ==========================================================
 
   {
     type: 'Internship',
 
-    title: 'React.js Development Intern',
+    title: 'React.js & Node.js Development Intern',
 
-    org: 'React.js Development Internship',
+    org: 'Softtech',
 
-    period: '',
+    period: '6 Months',
 
     text:
-      'Worked with React.js, React Hooks, component-based architecture, Bootstrap, Axios, REST API integration and CRUD operations while developing backend knowledge using Node.js.',
+      'Focused on modern frontend and full-stack web development using React.js and Node.js. Gained hands-on experience with React Hooks, reusable components, component-based architecture, state management, Bootstrap, Axios, REST API integration, CRUD operations and backend development fundamentals.',
   },
 
-  // ----------------------------------------------------------
-  //  CREATIVE EXPERIENCE
-  // ----------------------------------------------------------
+  // ==========================================================
+  //  CLIENT PROJECT EXPERIENCE
+  // ==========================================================
 
   {
-    type: 'Experience',
+    type: 'Project Experience',
 
-    title: 'Graphic Designer & Video Editor',
+    title: 'Corporate Website Development',
 
-    org: 'Independent Creative Work',
+    org: 'BVR Insurance Broking',
 
-    period: '3 Years',
+    period: 'Client Project',
 
     text:
-      'Created graphic designs, cinematic video edits, motion graphics, visual effects and creative visual content using Adobe After Effects, Premiere Pro, Photoshop and Blender.',
+      'Developed and deployed a professional corporate website for an insurance broking business. Worked on responsive frontend development, business service presentation, customer enquiry interfaces, WhatsApp integration, SEO-friendly website structure and production deployment using Hostinger.',
   },
 
-  // ----------------------------------------------------------
+  // ==========================================================
+  //  ACADEMIC PROJECT EXPERIENCE
+  // ==========================================================
+
+  {
+    type: 'Academic Project',
+
+    title: 'Travel Recommendation System',
+
+    org: 'Sanjay Ghodawat University',
+
+    period: 'Final Year Project',
+
+    text:
+      'Collaborated on an intelligent travel recommendation system exploring personalized destination discovery, user preferences, recommendation algorithms and interactive trip planning. Worked with modern frontend technologies, responsive application interfaces and modular project architecture.',
+  },
+
+  // ==========================================================
   //  LEADERSHIP EXPERIENCE
-  // ----------------------------------------------------------
+  // ==========================================================
 
   {
     type: 'Leadership',
@@ -570,7 +702,7 @@ export const TIMELINE = [
     period: 'Academic Experience',
 
     text:
-      'Contributed to social media management, creative content development, team coordination, digital promotion and college event organization.',
+      'Developed practical leadership, communication, teamwork, coordination and organizational skills through academic and extracurricular responsibilities. Contributed to college event organization, team management and collaborative project activities.',
   },
 ];
 
