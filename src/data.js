@@ -1,12 +1,12 @@
 // ============================================================
-//  ARJUN ADURKAR — PROFESSIONAL DEVELOPER PORTFOLIO
-//  CENTRAL DATA CONFIGURATION
+// ARJUN ADURKAR — PROFESSIONAL DEVELOPER PORTFOLIO
+// CENTRAL DATA CONFIGURATION — 2026
 // ============================================================
 
 const base = import.meta.env.BASE_URL;
 
 // ============================================================
-//  01. IMAGES & MEDIA
+// 01. IMAGES & MEDIA
 // ============================================================
 
 export const IMAGES = {
@@ -19,7 +19,7 @@ export const IMAGES = {
 };
 
 // ============================================================
-//  02. PROFESSIONAL PROFILE
+// 02. PROFESSIONAL PROFILE
 // ============================================================
 
 export const PROFILE = {
@@ -27,20 +27,26 @@ export const PROFILE = {
 
   role: 'Frontend Developer',
 
-  secondaryRole: 'React.js Developer & Aspiring Full-Stack Engineer',
+  secondaryRole: 'React.js Developer | Aspiring Full-Stack Engineer',
 
   location: 'Kolhapur, Maharashtra, India',
 
   education: 'B.Tech Computer Science & Engineering',
 
+  university: 'Sanjay Ghodawat University',
+
+  experience: '11 Months Internship Experience',
+
+  projectCount: '05',
+
   status: 'Open to Work',
 
   tagline:
-    'Building scalable web applications, immersive digital experiences and modern user interfaces through clean code, innovative technology and thoughtful engineering.',
+    'Building responsive web applications with React.js, modern JavaScript, REST APIs and full-stack technologies.',
 };
 
 // ============================================================
-//  03. CONTACT & SOCIAL MEDIA
+// 03. CONTACT & PROFESSIONAL LINKS
 // ============================================================
 
 export const CONTACT = {
@@ -52,31 +58,56 @@ export const CONTACT = {
 
   github: 'https://github.com/arjunadurkar19',
 
-  instagram: 'https://www.instagram.com/arjunadurkar04/',
+  portfolio: 'https://arjun-portfolio-6p0k.onrender.com',
+
+  instagram: '',
 };
 
 // ============================================================
-//  04. NAVIGATION
+// 04. NAVIGATION
 // ============================================================
 
 export const NAV = [
-  { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'work', label: 'Projects' },
-  { id: 'showreel', label: 'Showreel' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'contact', label: 'Contact' },
+  {
+    id: 'about',
+    label: 'About',
+  },
+
+  {
+    id: 'skills',
+    label: 'Skills',
+  },
+
+  {
+    id: 'work',
+    label: 'Projects',
+  },
+
+  {
+    id: 'showreel',
+    label: 'Showreel',
+  },
+
+  {
+    id: 'experience',
+    label: 'Experience',
+  },
+
+  {
+    id: 'contact',
+    label: 'Contact',
+  },
 ];
 
 // ============================================================
-//  05. PLACEHOLDER VALIDATION
+// 05. PLACEHOLDER VALIDATION
 // ============================================================
 
 export const isPlaceholder = (url) =>
   !url || /YOUR|example\.com|PLACEHOLDER/i.test(url);
 
 // ============================================================
-//  06. TECHNICAL SKILLS
+// 06. TECHNICAL SKILLS
 // ============================================================
 
 export const SKILLS = [
@@ -139,7 +170,7 @@ export const SKILLS = [
   {
     name: 'Axios',
     group: 'HTTP Client',
-    note: 'API Communication',
+    note: 'API Requests & Data Integration',
     cls: 'c1',
   },
 
@@ -174,7 +205,7 @@ export const SKILLS = [
   {
     name: 'Node.js',
     group: 'Backend Development',
-    note: 'Currently Learning',
+    note: 'Backend Fundamentals · Currently Learning',
     learning: true,
     cls: 'c2',
   },
@@ -223,13 +254,13 @@ export const SKILLS = [
 ];
 
 // ============================================================
-//  07. FEATURED DEVELOPMENT PROJECTS
+// 07. FEATURED DEVELOPMENT PROJECTS
 // ============================================================
 
 export const PROJECTS = [
 
   // ==========================================================
-  //  PROJECT 01 — OFFMODE
+  // PROJECT 01 — OFFMODE
   // ==========================================================
 
   {
@@ -242,7 +273,7 @@ export const PROJECTS = [
     category: 'Full-Stack E-commerce & Retail POS',
 
     description:
-      'A modern full-stack fashion e-commerce platform combining premium user interfaces, a 150-product catalogue, shopping cart functionality, demo payment workflows, barcode billing, inventory management and administrative controls within a unified digital retail experience.',
+      'A full-stack fashion e-commerce and retail POS application featuring a 150-product catalogue, shopping cart, demo payment workflows, barcode billing, inventory management and administrative controls.',
 
     stack: [
       'React.js',
@@ -263,7 +294,7 @@ export const PROJECTS = [
     details: [
       'Developed a full-stack fashion e-commerce application featuring a 150-product catalogue.',
 
-      'Designed a modern responsive shopping interface optimized for desktop, tablet and mobile devices.',
+      'Designed responsive shopping interfaces optimized for desktop, tablet and mobile devices.',
 
       'Developed reusable React components for navigation, product cards and shopping interfaces.',
 
@@ -294,7 +325,7 @@ export const PROJECTS = [
   },
 
   // ==========================================================
-  //  PROJECT 02 — BVR INSURANCE BROKING
+  // PROJECT 02 — BVR INSURANCE BROKING
   // ==========================================================
 
   {
@@ -307,7 +338,7 @@ export const PROJECTS = [
     category: 'Corporate Website · Real-World Client Project',
 
     description:
-      'A professional corporate website developed for an insurance broking business, combining responsive frontend development, interactive service presentations, customer enquiry functionality, search engine optimization and modern digital branding to strengthen the company’s online presence.',
+      'A responsive corporate website developed for an insurance broking client, featuring interactive service sections, customer enquiries, WhatsApp integration, SEO-friendly architecture and custom-domain deployment.',
 
     stack: [
       'HTML5',
@@ -358,7 +389,7 @@ export const PROJECTS = [
   },
 
   // ==========================================================
-  //  PROJECT 03 — ROCKSTAR CINEMA
+  // PROJECT 03 — ROCKSTAR CINEMA
   // ==========================================================
 
   {
@@ -371,7 +402,7 @@ export const PROJECTS = [
     category: 'Interactive Movie Discovery Web Application',
 
     description:
-      'An immersive React-based movie discovery platform featuring dynamic entertainment content, interactive user interfaces, cinematic animations, movie search, genre filtering, personalized watchlists and real-time movie information through TMDB REST API integration.',
+      'A React-based movie discovery application powered by the TMDB API, featuring dynamic movie collections, cinematic interfaces, search, genre filtering and persistent personalized watchlists.',
 
     stack: [
       'React.js',
@@ -423,7 +454,7 @@ export const PROJECTS = [
   },
 
   // ==========================================================
-  //  PROJECT 04 — APPLE STORE
+  // PROJECT 04 — APPLE STORE
   // ==========================================================
 
   {
@@ -436,7 +467,7 @@ export const PROJECTS = [
     category: 'Full-Stack E-commerce & Inventory Management',
 
     description:
-      'An Apple-inspired full-stack e-commerce application featuring dynamic product catalogues, customer authentication interfaces, shopping cart management, checkout workflows, inventory management and administrative controls using React.js, PHP, MySQL and REST API architecture.',
+      'An Apple-inspired e-commerce application built with React.js, PHP and MySQL, featuring dynamic product catalogues, customer accounts, shopping cart interfaces and administrative inventory management.',
 
     stack: [
       'React.js',
@@ -502,7 +533,7 @@ export const PROJECTS = [
   },
 
   // ==========================================================
-  //  PROJECT 05 — TRAVEL RECOMMENDATION SYSTEM
+  // PROJECT 05 — SMART TRAVEL
   // ==========================================================
 
   {
@@ -515,7 +546,7 @@ export const PROJECTS = [
     category: 'AI & ML Travel Platform · Final Year Group Project',
 
     description:
-      'An intelligent travel recommendation system designed to simplify personalized travel planning through destination discovery, recommendation algorithms, user preferences, interactive itinerary planning, destination comparison, weather information and personalized trip management within a modern full-stack web application.',
+      'An academic travel recommendation platform exploring personalized destination discovery, machine learning, user preferences, destination comparison and interactive trip planning through a modern React-based interface.',
 
     stack: [
       'React.js',
@@ -598,13 +629,64 @@ export const PROJECTS = [
 ];
 
 // ============================================================
-//  08. EDUCATION, INTERNSHIPS & EXPERIENCE
+// 08. PROFESSIONAL EXPERIENCE & EDUCATION
 // ============================================================
 
 export const TIMELINE = [
 
   // ==========================================================
-  //  EDUCATION
+  // INTERNSHIP 01 — SOFT TECH INNOVATIONS
+  // ==========================================================
+
+  {
+    type: 'Internship',
+
+    title: 'React.js & Node.js Development Intern',
+
+    org: 'Soft Tech Innovations',
+
+    period: '6 Months · Completed',
+
+    text:
+      'Gained hands-on experience in React.js, Node.js, React Hooks, reusable components, state management, Bootstrap, Axios, REST API integration and CRUD operations. Developed practical web applications while strengthening frontend and backend development fundamentals.',
+  },
+
+  // ==========================================================
+  // INTERNSHIP 02 — PLATO MINDS
+  // ==========================================================
+
+  {
+    type: 'Internship',
+
+    title: 'Full-Stack Web Development Intern',
+
+    org: 'Plato Minds',
+
+    period: '5 Months · Completed',
+
+    text:
+      'Worked on an online jersey e-commerce application using HTML5, CSS3, JavaScript, Bootstrap and PHP. Gained practical experience in responsive web development, database integration, product management and shopping workflows.',
+  },
+
+  // ==========================================================
+  // REAL-WORLD CLIENT PROJECT
+  // ==========================================================
+
+  {
+    type: 'Client Project',
+
+    title: 'Corporate Website Development',
+
+    org: 'BVR Insurance Broking',
+
+    period: 'Real-World Client Project',
+
+    text:
+      'Developed and deployed a responsive corporate website featuring interactive service sections, customer enquiry interfaces, WhatsApp integration, SEO-friendly architecture and production deployment using Hostinger.',
+  },
+
+  // ==========================================================
+  // EDUCATION
   // ==========================================================
 
   {
@@ -617,62 +699,11 @@ export const TIMELINE = [
     period: '2022 — 2026',
 
     text:
-      'Academic foundation in computer science, programming, software engineering, database management, problem-solving and modern web technologies. Developed practical academic projects involving responsive web applications, full-stack development, database integration and intelligent recommendation systems.',
+      'Academic foundation in computer science, programming, database management, software engineering and modern web development. Applied theoretical knowledge through practical software development projects.',
   },
 
   // ==========================================================
-  //  INTERNSHIP 01 — PLATO MINDS
-  // ==========================================================
-
-  {
-    type: 'Internship',
-
-    title: 'Full-Stack Web Development Intern',
-
-    org: 'Plato Minds',
-
-    period: '',
-
-    text:
-      'Gained practical experience in full-stack web development through the development of an online jersey e-commerce application using HTML5, CSS3, JavaScript, Bootstrap and PHP. Worked on responsive frontend interfaces, product management, database integration, shopping functionality and practical web development workflows.',
-  },
-
-  // ==========================================================
-  //  INTERNSHIP 02 — SOFTTECH
-  // ==========================================================
-
-  {
-    type: 'Internship',
-
-    title: 'React.js & Node.js Development Intern',
-
-    org: 'Softtech',
-
-    period: '6 Months',
-
-    text:
-      'Focused on modern frontend and full-stack web development using React.js and Node.js. Gained hands-on experience with React Hooks, reusable components, component-based architecture, state management, Bootstrap, Axios, REST API integration, CRUD operations and backend development fundamentals.',
-  },
-
-  // ==========================================================
-  //  CLIENT PROJECT EXPERIENCE
-  // ==========================================================
-
-  {
-    type: 'Project Experience',
-
-    title: 'Corporate Website Development',
-
-    org: 'BVR Insurance Broking',
-
-    period: 'Client Project',
-
-    text:
-      'Developed and deployed a professional corporate website for an insurance broking business. Worked on responsive frontend development, business service presentation, customer enquiry interfaces, WhatsApp integration, SEO-friendly website structure and production deployment using Hostinger.',
-  },
-
-  // ==========================================================
-  //  ACADEMIC PROJECT EXPERIENCE
+  // FINAL YEAR ACADEMIC PROJECT
   // ==========================================================
 
   {
@@ -682,14 +713,14 @@ export const TIMELINE = [
 
     org: 'Sanjay Ghodawat University',
 
-    period: 'Final Year Project',
+    period: 'Final Year Group Project',
 
     text:
-      'Collaborated on an intelligent travel recommendation system exploring personalized destination discovery, user preferences, recommendation algorithms and interactive trip planning. Worked with modern frontend technologies, responsive application interfaces and modular project architecture.',
+      'Collaborated on an intelligent travel recommendation platform exploring personalized destination discovery, recommendation algorithms, responsive interfaces and interactive trip planning.',
   },
 
   // ==========================================================
-  //  LEADERSHIP EXPERIENCE
+  // LEADERSHIP EXPERIENCE
   // ==========================================================
 
   {
@@ -702,10 +733,10 @@ export const TIMELINE = [
     period: 'Academic Experience',
 
     text:
-      'Developed practical leadership, communication, teamwork, coordination and organizational skills through academic and extracurricular responsibilities. Contributed to college event organization, team management and collaborative project activities.',
+      'Developed leadership, communication, teamwork and organizational skills through college event coordination and team management responsibilities.',
   },
 ];
 
 // ============================================================
-//  END OF PORTFOLIO DATA
+// END OF PORTFOLIO DATA
 // ============================================================
